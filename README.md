@@ -14,7 +14,7 @@ Le service répond avec un statut `200` sur `http://localhost:3000/health`.
 
 ## Développement
 
-Prérequis : Node.js 20 ou Docker.
+Prérequis : Node.js 26 ou Docker.
 
 ```sh
 npm ci
