@@ -9,10 +9,8 @@ RUN apk add --no-cache libc6-compat
 
 COPY package.json package-lock.json ./
 
-RUN npm ci --omit=dev --ignore-scripts && \
-    mv node_modules /app/node_modules_prod
-
-RUN npm ci --ignore-scripts
+RUN npm ci --ignore-scripts && \
+    mkdir -p node_modules
 
 # ============================================
 # Stage 2 : Build
