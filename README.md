@@ -1,119 +1,59 @@
-# Dockerfile multi-stage Node.js
+# Secure multi-stage Dockerfile for Node.js
 
-Un **Dockerfile multi-étapes** pour un serveur HTTP Node.js léger, sécurisé et prêt à l'emploi.
+**Try it first, install later.** One click, nothing to install: GitHub builds three images and shows you the real numbers.
 
-## 📌 Pourquoi ce Dockerfile ?
+[🇬🇧 English](README.md) · [🇨🇳 中文](docs/lang/README.zh.md) · [🇪🇸 Español](docs/lang/README.es.md) · [🇮🇳 हिन्दी](docs/lang/README.hi.md) · [🇧🇷 Português](docs/lang/README.pt.md) · [🇷🇺 Русский](docs/lang/README.ru.md) · [🇯🇵 日本語](docs/lang/README.ja.md) · [🇫🇷 Français](docs/lang/README.fr.md) · [🇩🇪 Deutsch](docs/lang/README.de.md) · [🇰🇷 한국어](docs/lang/README.ko.md)
 
-- **Réduction de taille** : jusqu’à **7 fois plus léger** qu’un Dockerfile mono-étage classique.
-- **Sécurité** : suppression des outils de développement et des dépendances inutiles dans l’image finale.
-- **Reproductibilité** : build et test validés sur Docker Desktop 29.10.1 (Windows).
-- **Prêt à l’emploi** : une commande pour construire, une pour lancer, une pour tester.
+## 1. Test it (30 seconds, no install)
 
-## 🚀 Installation & Utilisation
+1. Open the **Actions** tab of this repository.
+2. Choose **launchtest** in the left list.
+3. Click **Run workflow**, then open the finished run and read the **Summary**.
 
-### 1. Cloner le dépôt
+You can also comment `/launchtest` on any issue (repository owner, members and collaborators only).
 
-```bash
-cd /chemin/choisi
-git clone https://github.com/dysmeles/dockerfile-multi-stage-node.git
-cd dockerfile-multi-stage-node
-```
+### What you get (real run, 4 Dec 2026)
 
-### 2. Construire l’image
+| Image | Size | Runs as | npm inside |
+|---|---:|---:|:---:|
+| Classic single stage, `node:26` | 426 MB | root (UID 0) | yes |
+| Single stage, `node:26-alpine` | 61 MB | root (UID 0) | yes |
+| **This repository** | **60 MB** | **unprivileged (UID 1001)** | **no** |
 
-```bash
+- **Weight:** 366 MB saved (85%) against the classic image. Against the Alpine single stage the gain is only about 1 MB: Alpine is what makes the image small, not the multi-stage build.
+- **Security:** the process is not root, npm and yarn are removed, install scripts are disabled, and `tini` handles signals.
+
+Every run measures again. Your numbers may differ slightly as base images are updated.
+
+## 2. Install and use
+
+You need Docker.
+
+```sh
+git clone https://github.com/dysmeles/Dockerfile-multi-stage-s-curis-.git
+cd Dockerfile-multi-stage-s-curis-
 docker build -t node-health-app .
-```
-
-### 3. Lancer le conteneur
-
-```bash
 docker run --rm -p 3000:3000 node-health-app
 ```
 
-### 4. Tester le service
+The sample app answers on `http://localhost:3000/health`. To use the Dockerfile for your own app, replace `src/server.js` and the `build` script in `package.json`. The runtime stage runs `node dist/server.js`.
 
-```bash
-curl -s http://127.0.0.1:3000/health
-```
+## 3. What is inside
 
-Résultat attendu :
-```json
-{"status":"ok"}
-```
+| Stage | Role |
+|---|---|
+| `deps` | Installs production dependencies only, scripts disabled |
+| `build` | Installs dev dependencies and builds into `dist/` |
+| `runtime` | Copies the result, removes npm and yarn, runs as user `nodejs` |
 
-## 📊 Mesures réalisées
+## 4. Limits
 
-| Variante | Taille image | Temps build | Statut /health |
-|---|---|---|---|
-| multi-stage (deps → build → runtime) | **252 MB** | ~25 s | ✅ 200 OK |
-| mono-étage (node:26) | 1.79 GB | ~35 s | ✅ 200 OK |
-| mono-étage (node:26-alpine) | 255 MB | ~20 s | ✅ 200 OK |
+- The sample app is intentionally tiny. Real apps weigh more.
+- This reduces risk. It does not guarantee security: scan your final image and keep base images up to date.
+- Security issues: see [SECURITY.md](SECURITY.md).
 
-> La variante **multi-stage** est **7 fois plus légère** que la mono-étage classique.
+## License
 
-## 🔧 Détails techniques
+[PolyForm Strict 1.0.0](LICENSE): free for personal and non-commercial use. **You may not distribute it or make changes or derivative works.** Commercial use needs a separate licence from the author: open an issue to ask.
 
-### Architecture
-
-- **Étape 1 (deps)** : installation des dépendances de production uniquement.
-- **Étape 2 (build)** : compilation du code source (si nécessaire).
-- **Étape 3 (runtime)** : exécution avec un utilisateur non-root, suppression des outils inutiles, `HEALTHCHECK` actif.
-
-### Sécurité
-
-- Utilisateur non-root (`nodejs`).
-- Suppression des outils de développement dans l’image finale.
-- `HEALTHCHECK` toutes les 30 secondes.
-- Pas de secrets dans l’image.
-
-### CI/CD
-
-Le workflow GitHub Actions vérifie :
-- ✅ La construction de l’image.
-- ✅ L’exécution des tests Node.js.
-- ✅ La compilation du code source.
-
-## 📜 Licence
-
-Ce projet est distribué sous la **licence ISC** — une licence permissive qui permet l’utilisation, la modification et la redistribution sans restriction, tout en protégeant l’auteur contre toute responsabilité.
-
-## 📁 Fichiers du projet
-
-```
-.
-├── .dockerignore          # Fichiers exclus du build
-├── .github/
-│   └── workflows/
-│       └── ci.yml        # Workflow CI/CD
-├── Dockerfile             # Dockerfile multi-stage
-├── LICENSE                # Licence ISC
-├── README.md              # Ce fichier
-├── SECURITY.md            # Politique de sécurité
-├── package.json           # Dépendances Node.js
-├── package-lock.json      # Verrouillage des versions
-└── src/
-    └── server.js          # Serveur HTTP minimal
-```
-
-## 🛠️ Personnalisation
-
-- **Changer le port** : modifier `EXPOSE` et `CMD` dans le `Dockerfile`.
-- **Ajouter des dépendances** : éditer `package.json`.
-- **Modifier le code** : éditer `src/server.js`.
-
-## 📌 Prochaines étapes
-
-1. **Renommer le dépôt** : `dockerfile-multi-stage-node` → `dockerfile-multi-stage-node` pour plus de clarté.
-2. **Corriger le README** : remplacer l’URL locale dans `repository.url` par l’URL GitHub réelle.
-3. **Ajouter un test CI** : lancer le conteneur et vérifier `/health` dans la CI GitHub Actions.
-4. **Mesurer la taille** : ajouter une étape dans la CI qui affiche `docker images --format "{{.Size}}"` pour valider l’affirmation de réduction de taille.
-5. **Publier une release** : créer une release GitHub avec la version 1.0.0.
-
-## 📄 Politique de sécurité
-
-Voir [`SECURITY.md`](SECURITY.md).
-
----
-
-💡 **Astuce** : Pour une intégration continue, ajoutez une étape dans votre CI qui construit l’image et vérifie `/health` après le démarrage du conteneur.
+Note: GitHub lets anyone fork a public repository under its Terms of Service; the licence still applies to what is done with the fork.
