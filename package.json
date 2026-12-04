@@ -1,7 +1,7 @@
 {
-  "name": "dockerfile-multi-stage-node",
+  "name": "dockerfile-multi-stage-secure",
   "version": "1.0.0",
-  "description": "Un Dockerfile multi-\u00e9tapes pour un serveur HTTP Node.js l\u00e9ger, s\u00e9curis\u00e9 et pr\u00eat \u00e0 l'emploi.",
+  "description": "Secure multi-stage Dockerfile for a Node.js app, with a one-click size and security test.",
   "main": "dist/server.js",
   "scripts": {
     "build": "rm -rf dist && mkdir -p dist && cp src/server.js dist/server.js",
@@ -10,7 +10,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/dysmeles/dockerfile-multi-stage-node.git"
+    "url": "git+https://github.com/dysmeles/Dockerfile-multi-stage-s-curis-.git"
   },
   "keywords": [],
   "author": "",

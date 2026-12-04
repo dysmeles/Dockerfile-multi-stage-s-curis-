@@ -1,0 +1,22 @@
+name: launchtest
+
+# One click: Actions tab -> "launchtest" -> "Run workflow".
+# Or comment /launchtest on any issue or pull request.
+# Nothing to install: GitHub builds and measures everything.
+
+on:
+  workflow_dispatch:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  launchtest:
+    if: github.event_name == 'workflow_dispatch' || (startsWith(github.event.comment.body, '/launchtest') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the simulation
+        run: sh scripts/launchtest.sh | tee -a "$GITHUB_STEP_SUMMARY"

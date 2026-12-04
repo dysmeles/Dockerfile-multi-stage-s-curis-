@@ -1,12 +1,12 @@
 # syntax=docker/dockerfile:1
 
-# Stage 1 : dépendances de production
+# Stage 1: production dependencies
 FROM node:26-alpine AS deps
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev --ignore-scripts && mkdir -p node_modules && npm cache clean --force
 
-# Stage 2 : compilation (avec dépendances de développement)
+# Stage 2: build (with dev dependencies)
 FROM node:26-alpine AS build
 WORKDIR /app
 COPY package*.json ./
@@ -14,7 +14,7 @@ RUN npm ci --ignore-scripts
 COPY . .
 RUN npm run build --if-present && rm -rf node_modules
 
-# Stage 3 : exécution
+# Stage 3: runtime
 FROM node:26-alpine AS runtime
 ENV NODE_ENV=production
 RUN apk add --no-cache tini \
