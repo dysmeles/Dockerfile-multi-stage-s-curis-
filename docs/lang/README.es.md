@@ -31,8 +31,8 @@ También puedes comentar `/launchtest` en una issue (solo propietario, miembros 
 Necesitas Docker.
 
 ```sh
-git clone https://github.com/dysmeles/Dockerfile-multi-stage-s-curis-.git
-cd Dockerfile-multi-stage-s-curis-
+git clone https://github.com/dysmeles/secure-node-dockerfile.git
+cd secure-node-dockerfile
 docker build -t node-health-app .
 docker run --rm -p 3000:3000 node-health-app
 ```
